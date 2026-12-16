@@ -1396,7 +1396,12 @@
       "customCssDescription": "Vložte doplňující CSS, které se použije po aktivním motivu. Hodnoty motivu můžete přepsat pomocí vlastních proměnných CSS (např. --accent, --bg-primary) nebo přidat vlastní pravidla. Použije se pro všechny uživatele.",
       "customCssPlaceholder": ":root {\n  --accent: #e74c3c;\n}",
       "customCssSave": "Uložit",
-      "customCssSaved": "Uloženo"
+      "customCssSaved": "Uloženo",
+      "appIcon": "Ikona aplikace",
+      "appIconDescription": "Vyberte ikonu pro favicon, aplikaci Android a e-mailová oznámení.",
+      "appIconColor": "Barevná",
+      "appIconMonochrome": "Černobílá",
+      "appIconOutline": "Obrysová"
     },
     "accounts": {
       "title": "E-mailové účty",

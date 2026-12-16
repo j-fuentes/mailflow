@@ -640,6 +640,12 @@ function buildFaviconSvg(accent, count = 0) {
             `fill="white" font-family="system-ui,sans-serif" font-weight="800" font-size="${fs}">${label}</text>`;
   }
 
+  if (_faviconStyle === 'monochrome') {
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32"><rect width="32" height="32" rx="7.5" fill="#fff"/><rect x="5" y="10.5" width="22" height="15" rx="2.5" fill="#111"/><path d="M5 11l11 9.5L27 11" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"/>${badge}</svg>`;
+  }
+  if (_faviconStyle === 'outline') {
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${light}"/><stop offset="100%" stop-color="${dark}"/></linearGradient></defs><rect width="32" height="32" rx="7.5" fill="url(#bg)"/><rect x="5.5" y="10.5" width="21" height="15" rx="2.5" fill="none" stroke="white" stroke-width="1.5"/><path d="M6 11l10 9 10-9M6 25l7-5M26 25l-7-5" fill="none" stroke="white" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>${badge}</svg>`;
+  }
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
@@ -848,6 +854,7 @@ let _appliedSeq  = 0;
 // no SVG → Image → onload round-trip needed.
 let _baseCanvas = null;
 let _baseAccent = null;
+let _faviconStyle = 'color';
 
 // Persistent <link rel="icon"> element. We update href in-place rather than
 // removing/adding the element each time. DOM remove+add causes Chrome to briefly
@@ -872,6 +879,14 @@ function _setFaviconLink(dataUri) {
   }
   _faviconLink.type = 'image/png';
   _faviconLink.href = dataUri;
+}
+
+export function setFaviconStyle(style) {
+  _faviconStyle = ['color', 'monochrome', 'outline'].includes(style) ? style : 'color';
+  _baseCanvas = null;
+  _baseAccent = null;
+  const accent = getEffectiveAccent();
+  if (accent.startsWith('#')) _applyFavicon(accent);
 }
 
 function _rasterise(svgStr, onCanvas) {

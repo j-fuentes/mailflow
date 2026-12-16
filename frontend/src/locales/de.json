@@ -1273,7 +1273,12 @@
       "customCssDescription": "Fügt CSS nach dem aktiven Theme ein. Verwenden Sie CSS-Custom-Properties (z. B. --accent, --bg-primary), um Theme-Werte zu überschreiben oder eigene Regeln hinzuzufügen. Gilt für alle Benutzer.",
       "customCssPlaceholder": ":root {\n  --accent: #e74c3c;\n}",
       "customCssSave": "Speichern",
-      "customCssSaved": "Gespeichert"
+      "customCssSaved": "Gespeichert",
+      "appIcon": "App-Symbol",
+      "appIconDescription": "Wähle das Symbol für Favicon, Android-App und E-Mail-Benachrichtigungen.",
+      "appIconColor": "Farbe",
+      "appIconMonochrome": "Schwarz-Weiß",
+      "appIconOutline": "Kontur"
     },
     "messageList": {
       "autoOpenReplyDrafts": "Gespeicherte Antworten beim Auswählen von Posteingangsnachrichten automatisch öffnen",

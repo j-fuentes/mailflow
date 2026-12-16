@@ -769,7 +769,7 @@ export async function patchPreferences(req, res) {
           autoLockMinutes, showMobileAvatars, gravatarAvatars, folderSyncInterval,
           folderOrder, senderFavicons, showMessagePreviews, defaultSender,
           conversationMode, hoverActionSet, autoOpenReplyDrafts, afterRemove, darkEmailBodies, listSort,
-          timeFormat, sessionDays, autosaveDrafts, undoSendSeconds, notificationActions } = req.body;
+          timeFormat, sessionDays, autosaveDrafts, undoSendSeconds, notificationActions, appIcon } = req.body;
   if (autosaveDrafts !== undefined && typeof autosaveDrafts !== 'boolean') {
     return res.status(400).json({ error: 'autosaveDrafts must be a boolean' });
   }
@@ -852,6 +852,7 @@ export async function patchPreferences(req, res) {
   const notificationActionsJson = Array.isArray(notificationActions)
     ? JSON.stringify([...new Set(notificationActions.filter(k => notificationActionKeys.includes(k)))].slice(0, 3))
     : null;
+  const appIconVal = ['color', 'monochrome', 'outline'].includes(appIcon) ? appIcon : null;
   // #440: which hover quick actions the message list shows. Same vocabulary and canonical
   // order as frontend/src/utils/hoverActions.js; unknown keys are dropped rather than stored.
   const HOVER_ACTION_KEYS = ['markRead', 'star', 'archive', 'snooze', 'delete', 'move'];
@@ -918,6 +919,7 @@ export async function patchPreferences(req, res) {
       || CASE WHEN $51::boolean IS NOT NULL THEN jsonb_build_object('autosaveDrafts', $51::boolean) ELSE '{}'::jsonb END
       || CASE WHEN $52::text IS NOT NULL THEN jsonb_build_object('undoSendSeconds', $52::text) ELSE '{}'::jsonb END
       || CASE WHEN $53::jsonb IS NOT NULL THEN jsonb_build_object('notificationActions', $53::jsonb) ELSE '{}'::jsonb END
+      || CASE WHEN $54::text IS NOT NULL THEN jsonb_build_object('appIcon', $54::text) ELSE '{}'::jsonb END
     WHERE id = $1
   `, [req.session.userId, theme ?? null, font ?? null, layout ?? null, notificationSound ?? null,
       pageSize ?? null, scrollMode ?? null, syncInterval ?? null,
@@ -930,7 +932,7 @@ export async function patchPreferences(req, res) {
       showMobileAvatars ?? null, gravatarAvatars ?? null, folderSyncIntervalVal, folderOrderJson, senderFaviconsVal,
       showMessagePreviews ?? null, defaultSenderVal, conversationModeVal, hoverActionSetJson, autoOpenReplyDrafts ?? null,
       afterRemoveVal, darkEmailBodies ?? null, listSortJson, timeFormatVal, sessionDaysVal, autosaveDrafts ?? null,
-      undoSendSecondsVal, notificationActionsJson]);
+      undoSendSecondsVal, notificationActionsJson, appIconVal]);
 
   if (sessionDaysVal != null) {
     rememberSessionDays(req.session.userId, sessionDaysVal);

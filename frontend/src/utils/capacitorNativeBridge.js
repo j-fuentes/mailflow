@@ -54,6 +54,10 @@ export async function installCapacitorNativeBridge() {
         ...existingBridge.badges,
         setUnreadCount: async (count) => callNative('setUnreadCount', { count }),
       },
+      appIcon: {
+        ...existingBridge.appIcon,
+        setIcon: async (icon) => callNative('setAppIcon', { icon }),
+      },
       updates: {
         ...existingBridge.updates,
         check: async (verbose) => callNative('checkForUpdates', { verbose }),

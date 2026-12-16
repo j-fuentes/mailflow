@@ -6,10 +6,12 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.ActivityNotFoundException;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.graphics.BitmapFactory;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
@@ -75,6 +77,7 @@ public class MailFlowNativePlugin extends Plugin {
     private static final int ID_CLIENT_CERT_MISSING = 1004;
     private static final String PREFS_NAME = "mailflow-native";
     private static final String PREF_HOST = "host";
+    private static final String PREF_APP_ICON = "app_icon_style";
     private static final String PREF_INTENT_SECRET = "intent_secret";
     private static final String PREF_UPDATE_APK_PATH = "update_apk_path";
     private static final String PREF_UPDATE_VERSION = "update_version";
@@ -207,6 +210,54 @@ public class MailFlowNativePlugin extends Plugin {
             MailFlowBackgroundSync.schedule(getContext());
         }
         call.resolve();
+    }
+
+    @PluginMethod
+    public void setAppIcon(PluginCall call) {
+        String icon = call.getString("icon", "color");
+        JSObject result = applyAppIcon(getContext(), icon);
+        if (result == null) {
+            call.reject("Unknown app icon style");
+            return;
+        }
+        call.resolve(result);
+    }
+
+    static JSObject applyAppIcon(Context context, String icon) {
+        if (context == null || !isAppIconStyle(icon)) return null;
+        String[] names = {"MainActivityIconColor", "MainActivityIconMonochrome", "MainActivityIconOutline"};
+        String[] styles = {"color", "monochrome", "outline"};
+        PackageManager manager = context.getPackageManager();
+        for (int i = 0; i < names.length; i++) {
+            ComponentName component = new ComponentName(context.getPackageName(), MainActivity.class.getPackage().getName() + "." + names[i]);
+            int state = styles[i].equals(icon)
+                ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                : PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
+            manager.setComponentEnabledSetting(component, state, PackageManager.DONT_KILL_APP);
+        }
+        getPrefs(context).edit().putString(PREF_APP_ICON, icon).apply();
+        JSObject result = new JSObject();
+        result.put("icon", icon);
+        result.put("applied", true);
+        return result;
+    }
+
+    private static boolean isAppIconStyle(String icon) {
+        return "color".equals(icon) || "monochrome".equals(icon) || "outline".equals(icon);
+    }
+
+    static int notificationIconResource(Context context) {
+        String style = getPrefs(context).getString(PREF_APP_ICON, "color");
+        if ("outline".equals(style)) return R.drawable.ic_notification_outline;
+        if ("monochrome".equals(style)) return R.drawable.ic_notification_monochrome;
+        return R.drawable.ic_notification_color;
+    }
+
+    private static int notificationLargeIconResource(Context context) {
+        String style = getPrefs(context).getString(PREF_APP_ICON, "color");
+        if ("outline".equals(style)) return R.mipmap.ic_launcher_outline;
+        if ("monochrome".equals(style)) return R.mipmap.ic_launcher_monochrome;
+        return R.mipmap.ic_launcher;
     }
 
     @PluginMethod
@@ -370,7 +421,8 @@ public class MailFlowNativePlugin extends Plugin {
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
         NotificationCompat.Builder builder = new NotificationCompat.Builder(context, CHANNEL_NEW_MAIL)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(notificationIconResource(context))
+            .setLargeIcon(BitmapFactory.decodeResource(context.getResources(), notificationLargeIconResource(context)))
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(new NotificationCompat.BigTextStyle().bigText(body))
@@ -384,7 +436,7 @@ public class MailFlowNativePlugin extends Plugin {
             PendingIntent actionIntent = messageActionPendingIntent(
                 context, notificationId, nativeNotificationAction(action), messageId, accountId, folder, message
             );
-            builder.addAction(R.mipmap.ic_launcher, label, actionIntent);
+            builder.addAction(notificationIconResource(context), label, actionIntent);
         }
 
         try {
@@ -608,6 +660,8 @@ public class MailFlowNativePlugin extends Plugin {
             + "window.mailflowNative=window.mailflowNative||{};"
             + "window.mailflowNative.platform='android';"
             + "window.mailflowNative.openOidcLogout=function(url){return nativeCall('openOidcLogout',{url:url},{handled:false});};"
+            + "window.mailflowNative.appIcon=window.mailflowNative.appIcon||{};"
+            + "window.mailflowNative.appIcon.setIcon=function(icon){return nativeCall('setAppIcon',{icon:icon},null);};"
             + "window.mailflowNative.updates=window.mailflowNative.updates||{};"
             + "window.mailflowNative.updates.check=function(verbose){return call('checkForUpdates',{verbose:!!verbose});};"
             + "window.mailflowNative.updates.installDownloaded=function(){return nativeCall('installDownloadedUpdate',{},null).then(function(result){return result||call('installDownloadedUpdate',{}, {installed:false,reason:'unavailable'});});};"
@@ -1143,7 +1197,8 @@ public class MailFlowNativePlugin extends Plugin {
         );
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(getContext(), CHANNEL_UPDATES)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(notificationIconResource(getContext()))
+            .setLargeIcon(BitmapFactory.decodeResource(getContext().getResources(), notificationLargeIconResource(getContext())))
             .setContentTitle("MailFlow update ready")
             .setContentText("MailFlow " + release.version + " has been downloaded.")
             .setStyle(new NotificationCompat.BigTextStyle().bigText("MailFlow " + release.version + " has been downloaded and is ready to install."))
@@ -1370,6 +1425,15 @@ public class MailFlowNativePlugin extends Plugin {
         if ("downloadFinish".equals(method)) return MailFlowDownloads.finish(context, args);
         if ("downloadCancel".equals(method)) return MailFlowDownloads.cancel(context, args);
         if ("downloadPrint".equals(method)) return MailFlowDownloads.print(context, args);
+
+        if ("setAppIcon".equals(method)) {
+            JSObject result = applyAppIcon(context, args == null ? "color" : args.optString("icon", "color"));
+            if (result != null) return result;
+            JSObject rejected = new JSObject();
+            rejected.put("applied", false);
+            rejected.put("reason", "unknown-icon");
+            return rejected;
+        }
 
         if ("showNewMail".equals(method)) {
             JSONObject notification = args == null ? new JSONObject() : args;

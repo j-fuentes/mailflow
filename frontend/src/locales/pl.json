@@ -1372,7 +1372,12 @@
       "customCssDescription": "Wstrzyknij dodatkowy CSS po aktywnym motywie. Użyj własnych właściwości CSS (np. --accent, --bg-primary), aby nadpisać wartości motywu, lub dodaj własne reguły. Zostaną zastosowane do wszystkich użytkowników.",
       "customCssPlaceholder": ":root {\n  --accent: #e74c3c;\n}",
       "customCssSave": "Zapisz",
-      "customCssSaved": "Zapisano"
+      "customCssSaved": "Zapisano",
+      "appIcon": "Ikona aplikacji",
+      "appIconDescription": "Wybierz ikonę faviconu, aplikacji Android i powiadomień o poczcie.",
+      "appIconColor": "Kolorowa",
+      "appIconMonochrome": "Czarno-biała",
+      "appIconOutline": "Konturowa"
     },
     "messageList": {
       "autoOpenReplyDrafts": "Automatycznie otwieraj zapisane odpowiedzi po wybraniu wiadomości w skrzynce odbiorczej",

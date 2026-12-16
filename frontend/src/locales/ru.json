@@ -1356,7 +1356,12 @@
       "customCssDescription": "Добавляет CSS после активной темы. Используйте CSS-переменные (например, --accent, --bg-primary) для переопределения значений темы или добавления собственных правил. Применяется ко всем пользователям.",
       "customCssPlaceholder": ":root {\n  --accent: #e74c3c;\n}",
       "customCssSave": "Сохранить",
-      "customCssSaved": "Сохранено"
+      "customCssSaved": "Сохранено",
+      "appIcon": "Значок приложения",
+      "appIconDescription": "Выберите значок для favicon, приложения Android и уведомлений о письмах.",
+      "appIconColor": "Цветной",
+      "appIconMonochrome": "Чёрно-белый",
+      "appIconOutline": "Контурный"
     },
     "messageList": {
       "autoOpenReplyDrafts": "Автоматически открывать сохранённые ответы при выборе входящих сообщений",

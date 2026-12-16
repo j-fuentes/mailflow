@@ -724,6 +724,14 @@ export const useStore = create((set, get) => ({
     set({ notificationActions: clean });
     schedulePrefSave({ notificationActions: clean });
   },
+  appIcon: ['color', 'monochrome', 'outline'].includes(localStorage.getItem('mailflow_app_icon'))
+    ? localStorage.getItem('mailflow_app_icon') : 'color',
+  setAppIcon: (icon) => {
+    const clean = ['color', 'monochrome', 'outline'].includes(icon) ? icon : 'color';
+    localStorage.setItem('mailflow_app_icon', clean);
+    set({ appIcon: clean });
+    schedulePrefSave({ appIcon: clean });
+  },
   customSoundDataUrl: localStorage.getItem('mailflow_custom_sound') || null,
   setCustomSoundDataUrl: (dataUrl) => {
     if (dataUrl) {
@@ -1566,6 +1574,9 @@ export const useStore = create((set, get) => ({
       if (Array.isArray(prefs.notificationActions)) {
         set({ notificationActions: sanitizeNotificationActions(prefs.notificationActions) });
       }
+      const appIcon = ['color', 'monochrome', 'outline'].includes(prefs.appIcon) ? prefs.appIcon : 'color';
+      localStorage.setItem('mailflow_app_icon', appIcon);
+      set({ appIcon });
       if (prefs.pageSize) {
         const n = parseInt(prefs.pageSize) || 50;
         localStorage.setItem('mailflow_page_size', String(n));

@@ -6078,6 +6078,7 @@ function AppearanceTab({ initialSubTab }) {
   return (
     <SubTabs initialTab={initialSubTab} tabs={[
       { id: 'theme',  label: t('admin.tabs.theme'),          content: <ThemesTab /> },
+      { id: 'appIcon', label: t('admin.appearance.appIcon'), content: <AppIconTab /> },
       { id: 'layout', label: t('admin.appearance.layout'),   content: <LayoutsTab /> },
       { id: 'fonts',  label: t('admin.tabs.fontsAndLanguage'), content: (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 36 }}>
@@ -6088,6 +6089,38 @@ function AppearanceTab({ initialSubTab }) {
         </div>
       )},
     ]} />
+  );
+}
+
+function AppIconTab() {
+  const { t } = useTranslation();
+  const { appIcon, setAppIcon } = useStore();
+  const options = [
+    { id: 'color', label: t('admin.appearance.appIconColor'), image: '/icon-512.png' },
+    { id: 'monochrome', label: t('admin.appearance.appIconMonochrome'), image: '/icon-512-monochrome.png' },
+    { id: 'outline', label: t('admin.appearance.appIconOutline'), image: '/icon-512-outline.png' },
+  ];
+  return (
+    <div>
+      <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--text-primary)', marginBottom: 4 }}>
+        {t('admin.appearance.appIcon')}
+      </div>
+      <div style={{ fontSize: 13, color: 'var(--text-tertiary)', marginBottom: 16 }}>
+        {t('admin.appearance.appIconDescription')}
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12 }}>
+        {options.map(option => {
+          const selected = appIcon === option.id;
+          return <button key={option.id} type="button" aria-pressed={selected} onClick={() => setAppIcon(option.id)}
+            style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, padding: 16,
+              borderRadius: 10, border: `1px solid ${selected ? 'var(--accent)' : 'var(--border-subtle)'}`,
+              background: selected ? 'var(--bg-tertiary)' : 'var(--bg-secondary)', color: 'var(--text-primary)', cursor: 'pointer' }}>
+            <img src={option.image} alt="" width="88" height="88" style={{ borderRadius: 18 }} />
+            <span style={{ fontSize: 13, fontWeight: selected ? 600 : 400 }}>{option.label}</span>
+          </button>;
+        })}
+      </div>
+    </div>
   );
 }
 

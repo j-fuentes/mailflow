@@ -1356,7 +1356,12 @@
       "customCssDescription": "在当前主题之后注入额外的 CSS。使用 CSS 自定义属性（如 --accent、--bg-primary）覆盖主题值或添加自定义规则。对所有用户生效。",
       "customCssPlaceholder": ":root {\n  --accent: #e74c3c;\n}",
       "customCssSave": "保存",
-      "customCssSaved": "已保存"
+      "customCssSaved": "已保存",
+      "appIcon": "应用图标",
+      "appIconDescription": "选择用于网站图标、Android 应用和邮件通知的图标。",
+      "appIconColor": "彩色",
+      "appIconMonochrome": "黑白",
+      "appIconOutline": "线框"
     },
     "messageList": {
       "autoOpenReplyDrafts": "选择收件箱邮件时自动打开已保存的回复",

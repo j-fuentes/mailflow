@@ -1356,7 +1356,12 @@
       "customCssDescription": "Inyecta CSS adicional después del tema activo. Usa propiedades CSS personalizadas (p. ej. --accent, --bg-primary) para anular los valores del tema o añadir tus propias reglas. Se aplica a todos los usuarios.",
       "customCssPlaceholder": ":root {\n  --accent: #e74c3c;\n}",
       "customCssSave": "Guardar",
-      "customCssSaved": "Guardado"
+      "customCssSaved": "Guardado",
+      "appIcon": "Icono de la aplicación",
+      "appIconDescription": "Elige el icono del favicon, la app de Android y las notificaciones de correo.",
+      "appIconColor": "Color",
+      "appIconMonochrome": "Blanco y negro",
+      "appIconOutline": "Contorno"
     },
     "messageList": {
       "autoOpenReplyDrafts": "Abrir automáticamente las respuestas guardadas al seleccionar mensajes de la bandeja de entrada",

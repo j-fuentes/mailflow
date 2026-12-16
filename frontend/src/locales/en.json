@@ -1356,7 +1356,12 @@
       "customCssDescription": "Inject additional CSS after the active theme. Use CSS custom properties (e.g. --accent, --bg-primary) to override theme values, or add your own rules. Applied to all users.",
       "customCssPlaceholder": ":root {\n  --accent: #e74c3c;\n}",
       "customCssSave": "Save",
-      "customCssSaved": "Saved"
+      "customCssSaved": "Saved",
+      "appIcon": "App icon",
+      "appIconDescription": "Choose the icon used for the favicon, Android app, and mail notifications.",
+      "appIconColor": "Color",
+      "appIconMonochrome": "Black and white",
+      "appIconOutline": "Outline"
     },
     "messageList": {
       "autoOpenReplyDrafts": "Automatically open saved replies when selecting inbox messages",

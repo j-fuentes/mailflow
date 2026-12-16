@@ -3,15 +3,16 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import { useStore } from './store/index.js';
 import { api } from './utils/api.js';
 import { startBootPrefetch, takeBootPrefetch, discardBootPrefetch } from './utils/bootPrefetch.js';
-import { applyTheme, getInitialTheme } from './themes.js';
+import { applyTheme, getInitialTheme, setFaviconStyle } from './themes.js';
 import { applyFontSet, effectiveFontSet } from './fonts.js'; // still used for the instant localStorage apply on mount
 import { applyLayout } from './layouts.js';
+import { installCapacitorNativeBridge } from './utils/capacitorNativeBridge.js';
 import LoginPage from './components/LoginPage.jsx';
 import MailApp from './components/MailApp.jsx';
 import LockScreen from './components/LockScreen.jsx';
 
 export default function App() {
-  const { user, setUser, loadPreferences, isLocked, setLocked, lockScreen } = useStore();
+  const { user, setUser, loadPreferences, isLocked, setLocked, lockScreen, appIcon } = useStore();
   const [checking, setChecking] = useState(true);
 
   // Register service worker on first mount — independent of auth state.
@@ -23,6 +24,23 @@ export default function App() {
       );
     }
   }, []);
+
+  useEffect(() => {
+    setFaviconStyle(appIcon);
+    let active = true;
+    const syncAndroidIcon = async () => {
+      const currentBridge = window.mailflowNative;
+      if (currentBridge && currentBridge.platform === 'android' && currentBridge.appIcon && currentBridge.appIcon.setIcon) {
+        try { await currentBridge.appIcon.setIcon(appIcon); } catch {}
+        return;
+      }
+      const native = await installCapacitorNativeBridge();
+      if (!active || !native) return;
+      try { await window.mailflowNative?.appIcon?.setIcon?.(appIcon); } catch {}
+    };
+    syncAndroidIcon();
+    return () => { active = false; };
+  }, [appIcon]);
 
   useEffect(() => {
     const onExpired = () => { setUser(null); setLocked(false); };

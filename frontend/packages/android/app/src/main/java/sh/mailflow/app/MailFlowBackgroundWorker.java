@@ -56,6 +56,7 @@ public class MailFlowBackgroundWorker extends Worker {
                 JSONObject latest = getLatestUnreadMessage(host, cookie, socketFactory);
                 JSONObject userPreferences = getJson(host + "/api/auth/preferences", cookie, socketFactory);
                 JSONArray notificationActions = userPreferences.optJSONArray("notificationActions");
+                MailFlowNativePlugin.applyAppIcon(context, userPreferences.optString("appIcon", "color"));
                 int delta = unreadTotal - lastUnreadTotal;
                 String title = latest.optString("from_name", latest.optString("from_email", "New mail"));
                 String body = latest.optString("subject", delta == 1 ? "You have new mail." : delta + " new messages");
